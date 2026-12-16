@@ -1,0 +1,5 @@
+name: cron-discord-shape
+version: 1.2.0
+description: "Discord cron reports on 1.0.4: brief posted flat in the channel (in_channel surface, matching upstream PR #171049), a reply thread anchored on it, and the seeded chats hidden until a human reply."
+author: hierarchy40
+requires_hermes: ">=1.0.4"
