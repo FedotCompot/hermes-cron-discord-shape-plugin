@@ -209,15 +209,32 @@ def _open_anchored_thread(t, delivered_message_id):
         return None
 
 
+def _ensure_adapter_primitives(adapter) -> None:
+    """Install the PR's class attributes on an alias-loaded DiscordAdapter at first use."""
+    cls = type(adapter)
+    if cls.__name__ != "DiscordAdapter":
+        return
+    try:
+        if not callable(getattr(adapter, "create_message_thread", None)):
+            cls.create_message_thread = _adapter_create_message_thread
+        if getattr(cls, "supports_inchannel_continuable", None) is not True:
+            cls.supports_inchannel_continuable = True
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _seed_live_delivery_sessions(t, delivered_message_id):
     result = _ORIGINAL_SEED(t, delivered_message_id)
     try:
+        adapter = getattr(t, "runtime_adapter", None)
+        if adapter is not None:
+            _ensure_adapter_primitives(adapter)
         if (getattr(t, "platform_name", "") == "discord"
                 and getattr(t, "in_channel_surface", False)
                 and getattr(t, "inchannel_continuable", False)
                 and not getattr(t, "opened_thread_id", None)
                 and delivered_message_id
-                and callable(getattr(getattr(t, "runtime_adapter", None), "create_message_thread", None))):
+                and callable(getattr(adapter, "create_message_thread", None))):
             thread_id = _open_anchored_thread(t, delivered_message_id)
             if thread_id:
                 job = getattr(t, "job", None) or {}
