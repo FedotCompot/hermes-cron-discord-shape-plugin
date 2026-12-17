@@ -29,7 +29,7 @@ the upstream PR code supersedes this compatibility layer.
 ## Files
 
 - `__init__.py` — the plugin
-- `plugin.yaml` — manifest (version 1.3.1)
+- `plugin.yaml` — manifest (version 1.3.2)
 
 ## Tests run
 
