@@ -87,9 +87,17 @@ def _inchannel_surface_supported(runtime_adapter, platform_name):
     try:
         if str(platform_name or "").lower() != "discord":
             return False
-        if getattr(runtime_adapter, "supports_inchannel_continuable", None) is False:
+        # Only an explicitly-set False opts a Discord adapter out. BasePlatformAdapter's
+        # inherited default is also False and must not mask an alias-loaded DiscordAdapter.
+        instance_vars = getattr(runtime_adapter, "__dict__", {})
+        if "supports_inchannel_continuable" in instance_vars and instance_vars["supports_inchannel_continuable"] is False:
             return False
-        return type(runtime_adapter).__name__ == "DiscordAdapter"
+        cls = type(runtime_adapter)
+        owner = next((c for c in cls.__mro__ if "supports_inchannel_continuable" in getattr(c, "__dict__", {})), None)
+        if owner is not None and owner.__name__ != "BasePlatformAdapter" \
+                and getattr(owner, "supports_inchannel_continuable", None) is False:
+            return False
+        return cls.__name__ == "DiscordAdapter"
     except Exception:  # noqa: BLE001
         return False
 
