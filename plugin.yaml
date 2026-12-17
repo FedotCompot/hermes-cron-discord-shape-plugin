@@ -1,5 +1,5 @@
 name: cron-discord-shape
-version: 1.3.0
+version: 1.3.1
 description: "Hermes 1.0.4 compatibility shim mirroring upstream PR #171049 at e38b197d: Discord in_channel cron briefs post flat in the channel, a reply thread opens anchored on the delivered brief, and newly seeded Discord chats stay hidden until a human reply. No-ops on Hermes releases that ship the PR."
 author: hierarchy40
 requires_hermes: ">=1.0.4"
